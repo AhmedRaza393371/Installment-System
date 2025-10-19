@@ -1,0 +1,6 @@
+/* src/index.css */
+@import "tailwindcss/preflight";
+@import "tailwindcss/utilities";
+
+/* small app styles */
+body { background-color: #f8fafc; color: #1f2937 }

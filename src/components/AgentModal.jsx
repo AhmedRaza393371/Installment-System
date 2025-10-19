@@ -1,0 +1,76 @@
+import React, { useEffect, useState, useRef } from 'react'
+
+export default function AgentModal({ open, onClose, onSave, initial }) {
+  const [name, setName] = useState(initial?.name || '')
+  const [phone, setPhone] = useState(initial?.phone || '')
+  const [errors, setErrors] = useState({})
+  const modalRef = useRef(null)
+  const firstRef = useRef(null)
+
+  useEffect(() => {
+    setName(initial?.name || '')
+    setPhone(initial?.phone || '')
+    setErrors({})
+  }, [initial, open])
+
+  useEffect(() => {
+    function onKey(e) { if (e.key === 'Escape') onClose() }
+    if (open) window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  useEffect(() => { if (open) setTimeout(()=> firstRef.current?.focus(), 10) }, [open])
+
+  function validate(){
+    const err = {}
+    if(!name.trim()) err.name = 'Name required'
+    if(!phone.trim()) err.phone = 'Phone required'
+    setErrors(err)
+    return Object.keys(err).length === 0
+  }
+
+  function submit(e){
+    e?.preventDefault()
+    if(!validate()) return
+    onSave({ name: name.trim(), phone: phone.trim() })
+  }
+
+  if(!open) return null
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
+
+      <form ref={modalRef} onSubmit={submit} className="relative z-10 w-full max-w-md bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl shadow-2xl p-8 border border-slate-700/50">
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h3 className="text-2xl font-bold text-white">{initial ? 'Edit Agent' : 'New Agent'}</h3>
+            <p className="text-slate-400 text-sm mt-1">{initial ? 'Update agent details' : 'Add a new agent to the system'}</p>
+          </div>
+          <button type="button" onClick={onClose} className="text-slate-400 hover:text-white p-2 rounded-lg">
+            ✕
+          </button>
+        </div>
+
+        <div className="space-y-5">
+          <div>
+            <label className="block text-sm font-semibold text-slate-200 mb-2">Full Name</label>
+            <input ref={firstRef} value={name} onChange={e=>setName(e.target.value)} className={`w-full px-4 py-3 bg-slate-700/50 border rounded-lg text-white placeholder-slate-400 focus:outline-none ${errors.name ? 'border-red-500' : 'border-slate-600'}`} />
+            {errors.name && <div className="text-xs text-red-400 mt-2">{errors.name}</div>}
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-200 mb-2">Phone Number</label>
+            <input value={phone} onChange={e=>setPhone(e.target.value)} className={`w-full px-4 py-3 bg-slate-700/50 border rounded-lg text-white placeholder-slate-400 focus:outline-none ${errors.phone ? 'border-red-500' : 'border-slate-600'}`} />
+            {errors.phone && <div className="text-xs text-red-400 mt-2">{errors.phone}</div>}
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <button type="button" onClick={onClose} className="flex-1 px-4 py-3 bg-slate-700/50 hover:bg-slate-700 text-slate-200 rounded-lg">Cancel</button>
+            <button type="submit" className="flex-1 px-4 py-3 bg-gradient-to-r from-sky-600 to-cyan-600 text-white rounded-lg">{initial ? 'Update' : 'Create'}</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  )
+}
